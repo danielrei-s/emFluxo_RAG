@@ -10,3 +10,9 @@ packages:
 blockExoticSubdeps: true
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
+
+# Correção de segurança (GHSA-ghv9-86vm-4v8m): cross-spawn 7.0.x tem injeção de comandos no Windows
+overrides:
+  cross-spawn: ">=7.1.0"
+minimumReleaseAgeExclude:
+  - cross-spawn # a correção de segurança é mais recente do que a quarentena de 7 dias
