@@ -223,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
             entries = collect_python(profile, args.package)
         if args.js_json:
             entries += parse_js_json(json.loads(args.js_json.read_text(encoding="utf-8")))
-        else:
+        elif not args.package:  # com --package só interessa o Python desse membro (sem JS)
             entries += collect_js(profile)
         found = evaluate(entries, profile, policy)
         print(f"[{profile}] {len(entries)} dependências, {len(found)} violações")
