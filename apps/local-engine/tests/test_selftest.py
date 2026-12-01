@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import sys
 from pathlib import Path
 
 import pytest
@@ -34,7 +33,6 @@ def test_selftest_passes_in_dev_env() -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(sys.platform == "darwin", reason="o sandbox falha no macOS (a investigar)")
 def test_selftest_with_the_real_sandbox() -> None:
     assert run_selftest()[-1] == "search"
 
