@@ -31,6 +31,9 @@ create table if not exists local_jobs (
   id integer primary key autoincrement,
   kind text not null check (kind in ('index','delete','rescan')),
   doc_id text, rel_path text, created_at text not null, attempts integer not null default 0);
+create table if not exists transparency_log (
+  answer_id text primary key, ts text not null, destination text not null,
+  excerpts_json text not null, redactions integer not null);
 create table if not exists consent_events (
   id integer primary key autoincrement, ts text not null, workspace_id text not null,
   doc_id text, action text not null, actor text not null);
@@ -250,6 +253,28 @@ class LocalRepo:
     def drop_jobs(self, doc_id: str) -> None:
         self._conn.execute("delete from local_jobs where doc_id = ?", (doc_id,))
         self._conn.commit()
+
+    # --------------------------------------------------------- transparência
+    def log_transparency(
+        self, answer_id: str, destination: str, excerpts: list[dict[str, Any]], redactions: int
+    ) -> None:
+        self._conn.execute(
+            "insert into transparency_log (answer_id, ts, destination, excerpts_json, redactions) "
+            "values (?, ?, ?, ?, ?)",
+            (answer_id, _now(), destination, json.dumps(excerpts), redactions),
+        )
+        self._conn.commit()
+
+    def transparency(self, answer_id: str) -> dict[str, Any]:
+        row = self._conn.execute(
+            "select ts, destination, excerpts_json, redactions from transparency_log "
+            "where answer_id = ?",
+            (answer_id,),
+        ).fetchone()
+        if row is None:
+            raise NotFound()
+        return {"answer_id": answer_id, "ts": row[0], "destination": row[1],
+                "excerpts": json.loads(row[2]), "redactions": row[3]}  # fmt: skip
 
     # ------------------------------------------------------------- eventos
     def _event(self, workspace_id: str, doc_id: str | None, action: str, actor: str) -> None:

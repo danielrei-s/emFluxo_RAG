@@ -20,6 +20,7 @@ import uvicorn
 
 from rag_local import __version__
 from rag_local.app import create_app
+from rag_local.build import RELEASE_BUILD
 
 WATCH_INTERVAL_S = 1.0
 
@@ -44,12 +45,14 @@ def watch_parent(pid: int, server: uvicorn.Server, interval_s: float = WATCH_INT
         time.sleep(interval_s)
 
 
-def serve(data_dir: Path, port: int, parent_pid: int, dev: bool = False) -> None:
+def serve(
+    data_dir: Path, port: int, parent_pid: int, dev: bool = False, no_auth: bool = False
+) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
     sock = bind_loopback(port)
     real_port = sock.getsockname()[1]
     token = secrets.token_urlsafe(32)
-    app = create_app(token=token, port=real_port, dev=dev)
+    app = create_app(token=token, port=real_port, dev=dev, no_auth=no_auth)
     config = uvicorn.Config(app, log_config=None, access_log=False, lifespan="off")
     server = uvicorn.Server(config)
     threading.Thread(target=watch_parent, args=(parent_pid, server), daemon=True).start()
@@ -59,7 +62,7 @@ def serve(data_dir: Path, port: int, parent_pid: int, dev: bool = False) -> None
     server.run(sockets=[sock])
 
 
-def cli(argv: list[str] | None = None) -> int:
+def build_parser(release: bool = RELEASE_BUILD) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag-local")
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("serve", help="arranca o servidor local")
@@ -67,8 +70,16 @@ def cli(argv: list[str] | None = None) -> int:
     run.add_argument("--port", type=int, default=0)
     run.add_argument("--parent-pid", type=int, required=True)
     run.add_argument("--dev", action="store_true", help="aceita também a origem do Vite")
-    args = parser.parse_args(argv)
-    serve(args.data_dir, args.port, args.parent_pid, args.dev)
+    if not release:  # nas builds de release esta opção não existe
+        run.add_argument(
+            "--no-auth", action="store_true", help="só desenvolvimento: chat sem login"
+        )
+    return parser
+
+
+def cli(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    serve(args.data_dir, args.port, args.parent_pid, args.dev, getattr(args, "no_auth", False))
     return 0
 
 
