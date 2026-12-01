@@ -125,7 +125,13 @@ def _apply_rlimits(limits: dict[str, Any]) -> None:  # pragma: no cover - só em
         _, hard = resource.getrlimit(getattr(resource, name))
         if hard != resource.RLIM_INFINITY:
             value = min(value, hard)
-        resource.setrlimit(getattr(resource, name), (value, value))
+        try:
+            resource.setrlimit(getattr(resource, name), (value, value))
+        except (
+            ValueError,
+            OSError,
+        ):  # pragma: no cover - macOS recusa RLIMIT_AS; o watchdog do pai cobre
+            continue
 
 
 def main() -> None:  # pragma: no cover - corre no subprocesso (testado via sandbox.py)
