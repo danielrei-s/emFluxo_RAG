@@ -50,3 +50,12 @@ jobs:
       - name: Orçamento de tamanho (250 MB comprimido, sem modelos)
         shell: bash
         run: uv run python scripts/check_local_engine_binary.py --size apps/local-engine/packaging/dist/rag-local
+      - name: Diagnóstico do worker (só se algo falhou)
+        if: failure()
+        shell: bash
+        run: |
+          exe="apps/local-engine/packaging/dist/rag-local/rag-local"
+          [ -f "$exe.exe" ] && exe="$exe.exe"
+          uv run python -c "import base64,json; from rag_core.interfaces import ParseLimits; print(json.dumps({'filename':'a.txt','detected':'txt','profile':'lite','limits':ParseLimits().model_dump(mode='json'),'data_b64':base64.b64encode(b'ola mundo').decode(),'test_mode':False,'artifacts_path':None}))" > /tmp/req.json
+          "$exe" sandbox-worker < /tmp/req.json || echo "saída do worker: $?"
+          ulimit -a || true
