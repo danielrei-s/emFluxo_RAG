@@ -159,7 +159,7 @@ Legenda: ⬜ por fazer · 🟨 em curso · ✅ concluída · ⛔ bloqueada (HR-x
 | F11-T09 | Modo híbrido: pesquisa federada, redação e gateway | ⬜ | | |
 | F11-T10 | Modo offline (LLM local) | ✅ | 2026-11-23 | modes.py (offline por política ou escolha, URL do Ollama só loopback), GET /v1/llm/status e /v1/mode, servidor LLM falso em 127.0.0.1; prova de zero ligações externas e de local_only usado offline; 5 testes |
 | F11-T11 | Políticas, licença offline e kill switch (cliente) | ⬜ | | |
-| F11-T12 | Empacotamento do motor (PyInstaller) e orçamento de tamanho | ⬜ | | |
+| F11-T12 | Empacotamento do motor (PyInstaller) e orçamento de tamanho | ✅ | 2026-12-01 | PyInstaller onedir (rag-local.spec; 73 MB comprimido, sem torch/Docling), selftest (SQLCipher, FTS5, DOCX e PDF no sandbox, pesquisa), models.py (descarga com consentimento, sha256 e escrita atómica; pacote de modelos), sandbox-worker no binário (worker_command), check_local_engine_binary.py, workflow local-engine-build.yml (por validar no GitHub, em especial macOS); validado em Windows: selftest OK, handshake OK; sem os modelos reais (ADR-0009) 11 testes |
 
 ## F12 — App desktop (Tauri v2) · Marco M5
 

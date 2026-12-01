@@ -50,3 +50,7 @@ Thumbs.db
 # Modelos do Docling pré-descarregados (F3-T09)
 .docling-artifacts/
 out/
+
+# Binário do motor local (PyInstaller)
+apps/local-engine/packaging/dist/
+apps/local-engine/packaging/build/

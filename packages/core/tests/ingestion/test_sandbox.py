@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 import time
 from typing import Any
 
@@ -277,3 +278,12 @@ def test_rss_of_a_missing_process_is_zero() -> None:
 
     assert sandbox._rss_bytes(2**22 + 12345) == 0
     assert sandbox._rss_bytes(os.getpid()) > 0
+
+
+def test_worker_command_uses_the_frozen_binary_when_packaged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = "rag_core.ingestion.sandbox_worker"
+    assert sandbox.worker_command() == [sys.executable, "-I", "-m", module]
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert sandbox.worker_command() == [sys.executable, "sandbox-worker"]

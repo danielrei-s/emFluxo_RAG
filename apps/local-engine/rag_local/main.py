@@ -65,6 +65,8 @@ def serve(
 def build_parser(release: bool = RELEASE_BUILD) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rag-local")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("sandbox-worker", help="interno: worker de parsing isolado")
+    sub.add_parser("selftest", help="verifica o binário (SQLCipher, FTS5, parsers, pesquisa)")
     run = sub.add_parser("serve", help="arranca o servidor local")
     run.add_argument("--data-dir", type=Path, required=True)
     run.add_argument("--port", type=int, default=0)
@@ -79,6 +81,15 @@ def build_parser(release: bool = RELEASE_BUILD) -> argparse.ArgumentParser:
 
 def cli(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "sandbox-worker":
+        from rag_core.ingestion.sandbox_worker import main as worker_main
+
+        worker_main()
+        return 0
+    if args.command == "selftest":
+        from rag_local.selftest import main as selftest_main
+
+        return selftest_main()
     serve(args.data_dir, args.port, args.parent_pid, args.dev, getattr(args, "no_auth", False))
     return 0
 

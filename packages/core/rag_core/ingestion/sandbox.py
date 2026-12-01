@@ -31,6 +31,14 @@ from rag_core.types import DetectedType, StructuredDocument
 __all__ = ["run_parser_sandboxed"]
 POLL_INTERVAL_S = 0.2
 _WORKER_MODULE = "rag_core.ingestion.sandbox_worker"
+FROZEN_WORKER_ARG = "sandbox-worker"  # subcomando do binário empacotado (PyInstaller)
+
+
+def worker_command() -> list[str]:
+    """Comando do worker: ``python -I -m ...``; num binário empacotado, o próprio binário."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable, FROZEN_WORKER_ARG]
+    return [sys.executable, "-I", "-m", _WORKER_MODULE]
 
 
 def _error_classes() -> dict[str, type[RagError]]:
@@ -98,7 +106,7 @@ def run_parser_sandboxed(
     memory_limit = limits.max_memory_mb * 1024 * 1024
     with tempfile.TemporaryDirectory(prefix="rag-sandbox-", ignore_cleanup_errors=True) as cwd:
         process = subprocess.Popen(  # noqa: S603 - executável e argumentos fixos
-            [sys.executable, "-I", "-m", _WORKER_MODULE],
+            worker_command(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

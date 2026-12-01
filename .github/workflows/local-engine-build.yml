@@ -1,0 +1,45 @@
+name: local-engine-build
+
+# Binário do motor local (PyInstaller onedir) em Linux, Windows e macOS: build, selftest,
+# arranque com handshake, licenças do perfil "shipped" e orçamento de tamanho (F11-T12).
+on:
+  workflow_dispatch:
+  push:
+    tags: ["local-engine-v*"]
+  schedule:
+    - cron: "41 3 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - run: uv sync --all-packages --frozen
+      - name: Licenças do perfil shipped
+        run: uv run python scripts/check_licenses.py --profile shipped
+      - name: Build
+        working-directory: apps/local-engine/packaging
+        run: uv run --with pyinstaller pyinstaller rag-local.spec --noconfirm --distpath dist --workpath build
+      - name: Selftest do binário
+        shell: bash
+        run: |
+          exe="apps/local-engine/packaging/dist/rag-local/rag-local"
+          [ -f "$exe.exe" ] && exe="$exe.exe"
+          "$exe" selftest
+      - name: Arranque e handshake
+        shell: bash
+        run: |
+          exe="apps/local-engine/packaging/dist/rag-local/rag-local"
+          [ -f "$exe.exe" ] && exe="$exe.exe"
+          uv run python scripts/check_local_engine_binary.py "$exe"
+      - name: Orçamento de tamanho (250 MB comprimido, sem modelos)
+        shell: bash
+        run: uv run python scripts/check_local_engine_binary.py --size apps/local-engine/packaging/dist/rag-local
