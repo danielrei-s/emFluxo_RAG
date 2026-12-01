@@ -29,7 +29,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv sync --all-packages --frozen
       - name: Licenças do perfil shipped
-        run: uv run python scripts/check_licenses.py --profile shipped
+        run: uv run python scripts/check_licenses.py --profile shipped --package rag-local
       - name: Build
         working-directory: apps/local-engine/packaging
         run: uv run --with pyinstaller pyinstaller rag-local.spec --noconfirm --distpath dist --workpath build

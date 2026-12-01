@@ -169,7 +169,7 @@ def _canonical(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def collect_python(profile: str) -> list[Entry]:
+def collect_python(profile: str, package: str | None = None) -> list[Entry]:
     """Corre ``pip-licenses`` no ambiente atual; em perfis de produção filtra por ``uv export``."""
     entries = parse_python_json(
         json.loads(_run([sys.executable, "-m", "piplicenses", "--format=json"]))
@@ -177,9 +177,8 @@ def collect_python(profile: str) -> list[Entry]:
     if profile not in PROD_PROFILES:
         return entries
     uv = shutil.which("uv") or "uv"
-    exported = _run(
-        [uv, "export", "--no-dev", "--all-packages", "--no-hashes", "--no-emit-workspace"]
-    )
+    scope = ["--package", package] if package else ["--all-packages"]
+    exported = _run([uv, "export", "--no-dev", *scope, "--no-hashes", "--no-emit-workspace"])
     prod = {_canonical(m.group(1)) for m in re.finditer(r"^([A-Za-z0-9_.-]+)==", exported, re.M)}
     return [e for e in entries if _canonical(e.name) in prod]
 
@@ -212,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--python-json", type=Path, help="saída de pip-licenses (em vez de correr)")
     parser.add_argument("--js-json", type=Path, help="saída de pnpm licenses (em vez de correr)")
     parser.add_argument("--policy", type=Path, default=POLICY_PATH)
+    parser.add_argument("--package", help="perfis de produção: só as dependências deste membro uv")
     args = parser.parse_args(argv)
 
     policy = load_policy(args.policy)
@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.python_json:
             entries = parse_python_json(json.loads(args.python_json.read_text(encoding="utf-8")))
         else:
-            entries = collect_python(profile)
+            entries = collect_python(profile, args.package)
         if args.js_json:
             entries += parse_js_json(json.loads(args.js_json.read_text(encoding="utf-8")))
         else:

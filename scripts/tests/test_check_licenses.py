@@ -129,3 +129,8 @@ def test_cli_exit_codes(capsys: pytest.CaptureFixture[str]) -> None:
 def test_current_repository_licenses_pass() -> None:
     """DoD: o estado atual do repositório cumpre os perfis server e dev."""
     assert cl.main(["--profile", "server", "--profile", "dev"]) == 0
+
+
+def test_inv21_shipped_license_check_passes() -> None:
+    """O que vai no binário do motor local (rag-local) cumpre o perfil shipped (INV-21)."""
+    assert cl.main(["--profile", "shipped", "--package", "rag-local"]) == 0
