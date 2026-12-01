@@ -5,6 +5,7 @@ name: local-engine-build
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["local-engine-v*"]
     paths:
       - "apps/local-engine/packaging/**"
