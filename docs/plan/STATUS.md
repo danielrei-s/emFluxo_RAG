@@ -157,7 +157,7 @@ Legenda: ⬜ por fazer · 🟨 em curso · ✅ concluída · ⛔ bloqueada (HR-x
 | F11-T07 | Chat local e registo de transparência | ✅ | 2026-11-23 | routers/chat (POST /v1/chat e /chat/stream com o ChatService do núcleo, origem local), transparency_log e GET /v1/transparency (excertos exatamente como enviados; local diz 'Nada saiu do dispositivo'), --no-auth só fora de builds de release (rag_local.build.RELEASE_BUILD); o main ainda não monta o LocalState (precisa da dimensão do vetor, ADR-0009); 7 testes |
 | F11-T08 | Login da app e registo do dispositivo (cliente) | ⬜ | | |
 | F11-T09 | Modo híbrido: pesquisa federada, redação e gateway | ⬜ | | |
-| F11-T10 | Modo offline (LLM local) | ⬜ | | |
+| F11-T10 | Modo offline (LLM local) | ✅ | 2026-11-23 | modes.py (offline por política ou escolha, URL do Ollama só loopback), GET /v1/llm/status e /v1/mode, servidor LLM falso em 127.0.0.1; prova de zero ligações externas e de local_only usado offline; 5 testes |
 | F11-T11 | Políticas, licença offline e kill switch (cliente) | ⬜ | | |
 | F11-T12 | Empacotamento do motor (PyInstaller) e orçamento de tamanho | ⬜ | | |
 

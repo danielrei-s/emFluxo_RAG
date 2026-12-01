@@ -36,3 +36,7 @@ class LocalState:
     store: VectorStore
     chat: ChatService | None = None
     authenticated: bool = False  # passa a True com o login (F11-T08)
+    llm_base_url: str | None = None  # Ollama local (tem de ser loopback)
+    llm_model: str | None = None
+    forced_offline: bool = False  # política do tenant
+    user_offline: bool = False  # escolha do utilizador
