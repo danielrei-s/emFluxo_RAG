@@ -3,13 +3,15 @@ name: local-engine-build
 # Binário do motor local (PyInstaller onedir) em Linux, Windows e macOS: build, selftest,
 # arranque com handshake, licenças do perfil "shipped" e orçamento de tamanho (F11-T12).
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
   push:
     branches: [main]
     tags: ["local-engine-v*"]
     paths:
       - "apps/local-engine/packaging/**"
       - "packages/core/rag_core/ingestion/sandbox*.py"
+      - "scripts/check_licenses.py"
+      - "scripts/check_local_engine_binary.py"
       - ".github/workflows/local-engine-build.yml"
   schedule:
     - cron: "41 3 * * 0"
