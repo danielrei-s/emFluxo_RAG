@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
   push:
     tags: ["local-engine-v*"]
+    paths:
+      - "apps/local-engine/packaging/**"
+      - "packages/core/rag_core/ingestion/sandbox*.py"
+      - ".github/workflows/local-engine-build.yml"
   schedule:
     - cron: "41 3 * * 0"
 
