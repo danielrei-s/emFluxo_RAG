@@ -67,6 +67,7 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(EngineState::default())
         .invoke_handler(tauri::generate_handler![commands::get_engine_info])
         .setup(move |app| {

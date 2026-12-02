@@ -169,7 +169,7 @@ Legenda: ⬜ por fazer · 🟨 em curso · ✅ concluída · ⛔ bloqueada (HR-x
 | F12-T02 | Ciclo de vida do motor (sidecar, em Rust) | ✅ | 2026-12-02 | engine.rs (handshake com timeout, política de reinício 0/1/2/4/8 s e máx. 5 em 10 min como função pura, token fora do Debug), vigia em thread, fecho mata o motor, stderr para engine.log, comando get_engine_info só após ready; 8 testes Rust com motor falso + 1 contra o motor real (`RAG_ENGINE_CMD`, validado: handshake em 5 s); clippy e fmt limpos |
 | F12-T03 | UI: login, onboarding e consentimento de pastas | ⬜ | | |
 | F12-T04 | UI: chat, citações locais e painel de transparência | ⬜ | | |
-| F12-T05 | Atualizações assinadas e pipeline de release | ⬜ | | |
+| F12-T05 | Atualizações assinadas e pipeline de release | ✅ | 2026-12-02 | plugin updater registado só no Rust (sem permissão para a webview), pubkey + endpoint HTTPS + createUpdaterArtifacts, deny.toml (cargo-deny licenças/origens OK), workflow desktop-release.yml (tag desktop-v*, matriz Win/macOS universal/Linux, actionlint OK), runbook; instalador NSIS e .sig gerados e assinados localmente; 4 testes novos (13 no total). **Chave de TESTE** (privada em ~/.tauri, fora do repo) até a HR-14; endpoint em releases do GitHub exige alojamento público |
 | F12-T06 | Verificações de segurança da app (pentest interno automatizado) | ⬜ | | |
 
 ## F13 — Endurecimento, observabilidade e prontidão para piloto · Marco M6

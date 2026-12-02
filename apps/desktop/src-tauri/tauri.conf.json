@@ -28,6 +28,23 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico", "icons/icon.png"]
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico", "icons/icon.png"],
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ0NzAyNzEyRTZDNTRCOTkKUldTWlM4WG1FaWR3MUYxcGt6U2hjM2xsN3BQS3JhZjZCSkt1cDE0bWtCYUExSThWTjR5dFpVT04K",
+      "endpoints": [
+        "https://github.com/danielrei-s/emFluxo_RAG/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

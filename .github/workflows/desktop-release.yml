@@ -1,0 +1,72 @@
+name: desktop-release
+
+# Instaladores e atualizações assinadas da app desktop (F12-T05).
+# Só corre por tag `desktop-v*` (ou manualmente). A chave de assinatura das atualizações vem
+# do segredo TAURI_SIGNING_PRIVATE_KEY (HR-14); sem ele o passo de assinatura falha de forma visível.
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: cargo-deny (licenças e origens das crates)
+        run: |
+          cargo install cargo-deny --locked
+          cargo deny --manifest-path apps/desktop/src-tauri/Cargo.toml check licenses sources
+
+  release:
+    needs: licenses
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+          - os: ubuntu-latest
+            args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Rust (macOS universal precisa dos dois alvos)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+        if: matrix.os == 'macos-latest'
+      - name: Dependências do sistema (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - name: Instaladores e artefactos de atualização assinados
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --filter desktop tauri build ${{ matrix.args }}
+      - name: Guardar instaladores como artefacto do workflow
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.exe
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.msi
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.dmg
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.AppImage
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.sig
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.tar.gz
+            apps/desktop/src-tauri/target/**/release/bundle/**/*.zip
+          if-no-files-found: error
