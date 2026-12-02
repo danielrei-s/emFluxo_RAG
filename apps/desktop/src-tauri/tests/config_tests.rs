@@ -32,21 +32,37 @@ fn directive(csp: &str, name: &str) -> Vec<String> {
 fn csp_has_required_directives_and_no_unsafe_eval() {
     let csp = csp();
     assert_eq!(directive(&csp, "default-src"), ["'self'"]);
-    assert_eq!(directive(&csp, "connect-src"), ["'self'", "http://127.0.0.1:*"]);
+    assert_eq!(
+        directive(&csp, "connect-src"),
+        ["'self'", "http://127.0.0.1:*"]
+    );
     assert_eq!(directive(&csp, "img-src"), ["'self'", "data:"]);
     assert_eq!(directive(&csp, "style-src"), ["'self'"]);
     assert_eq!(directive(&csp, "script-src"), ["'self'"]);
     assert_eq!(directive(&csp, "object-src"), ["'none'"]);
     assert_eq!(directive(&csp, "frame-ancestors"), ["'none'"]);
-    for forbidden in ["unsafe-eval", "unsafe-inline", "*.", "https:", "ws:", "wss:"] {
-        assert!(!csp.contains(forbidden), "a CSP não pode conter {forbidden}");
+    for forbidden in [
+        "unsafe-eval",
+        "unsafe-inline",
+        "*.",
+        "https:",
+        "ws:",
+        "wss:",
+    ] {
+        assert!(
+            !csp.contains(forbidden),
+            "a CSP não pode conter {forbidden}"
+        );
     }
     // A única origem http permitida é o loopback do motor local (INV-11).
     for token in csp
         .split(|c: char| c.is_whitespace() || c == ';')
         .filter(|t| t.starts_with("http:"))
     {
-        assert_eq!(token, "http://127.0.0.1:*", "origem http não autorizada: {token}");
+        assert_eq!(
+            token, "http://127.0.0.1:*",
+            "origem http não autorizada: {token}"
+        );
     }
 }
 
@@ -67,7 +83,9 @@ fn no_remote_content_and_no_global_tauri() {
     let dev_url = config["build"]["devUrl"].as_str().unwrap_or("");
     assert!(dev_url.is_empty() || dev_url.starts_with("http://localhost:"));
     // Um segundo conjunto de regras (dangerousRemoteDomainIpcAccess) abriria o IPC a sites.
-    assert!(config["app"]["security"].get("dangerousDisableAssetCspModification").is_none());
+    assert!(config["app"]["security"]
+        .get("dangerousDisableAssetCspModification")
+        .is_none());
 }
 
 #[test]
@@ -90,7 +108,10 @@ fn capabilities_minimal() {
         "só estas permissões; novas exigem rever a ADR-0011"
     );
     assert_eq!(capability["windows"], serde_json::json!(["main"]));
-    assert!(capability.get("remote").is_none(), "nenhum domínio remoto no IPC");
+    assert!(
+        capability.get("remote").is_none(),
+        "nenhum domínio remoto no IPC"
+    );
 }
 
 #[test]
@@ -125,6 +146,9 @@ fn no_shell_or_fs_plugins_in_capabilities() {
     )
     .unwrap();
     for forbidden in ["shell:", "fs:", "http:", "process:"] {
-        assert!(!text.contains(forbidden), "capacidade proibida: {forbidden}");
+        assert!(
+            !text.contains(forbidden),
+            "capacidade proibida: {forbidden}"
+        );
     }
 }

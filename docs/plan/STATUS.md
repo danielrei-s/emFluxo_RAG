@@ -166,7 +166,7 @@ Legenda: ⬜ por fazer · 🟨 em curso · ✅ concluída · ⛔ bloqueada (HR-x
 | ID | Título | Estado | Ramo/PR | Notas |
 |---|---|---|---|---|
 | F12-T01 | Esqueleto Tauri v2 com CSP e capacidades mínimas | ✅ | 2026-12-02 | Rust 1.100 instalado (rustup + MSVC 2019 Build Tools); apps/desktop (Vite + React, @rag/ui), CSP fechada, capacidades mínimas (dialog + opener só supabase.co), 5 testes Rust de configuração, clippy -D warnings, Vitest smoke, `tauri build --debug --no-bundle` local OK; ADR-0011; workflow desktop.yml (Linux) por validar no GitHub |
-| F12-T02 | Ciclo de vida do motor (sidecar, em Rust) | ⬜ | | |
+| F12-T02 | Ciclo de vida do motor (sidecar, em Rust) | ✅ | 2026-12-02 | engine.rs (handshake com timeout, política de reinício 0/1/2/4/8 s e máx. 5 em 10 min como função pura, token fora do Debug), vigia em thread, fecho mata o motor, stderr para engine.log, comando get_engine_info só após ready; 8 testes Rust com motor falso + 1 contra o motor real (`RAG_ENGINE_CMD`, validado: handshake em 5 s); clippy e fmt limpos |
 | F12-T03 | UI: login, onboarding e consentimento de pastas | ⬜ | | |
 | F12-T04 | UI: chat, citações locais e painel de transparência | ⬜ | | |
 | F12-T05 | Atualizações assinadas e pipeline de release | ⬜ | | |
