@@ -54,3 +54,7 @@ out/
 # Binário do motor local (PyInstaller)
 apps/local-engine/packaging/dist/
 apps/local-engine/packaging/build/
+
+# Rust / Tauri
+target/
+apps/desktop/src-tauri/gen/
